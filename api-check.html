@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8"><title>TaskFlow – перевірка REST API (ПЗ 2/12)</title>
+<style>body{font:16px system-ui;margin:28px;max-width:820px}button{margin:4px;padding:8px}pre{padding:12px;background:#eee;white-space:pre-wrap}h1{font-size:23px}</style>
+<h1>TaskFlow: перевірка REST API</h1>
+<p>Локальна сторінка перевірки використовує модуль <code>src/services/taskflowApi.js</code>. Дані не записуються до TaskFlow.</p>
+<div id="buttons"></div><pre id="result">Обери запит. У Chrome DevTools відкрий Network → Fetch/XHR.</pre>
+<script type="module">
+import * as api from '/src/services/taskflowApi.js'
+const test = { title:'Перевірити HTTP API',status:'todo',priority:'high' }
+const cases=[
+  ['GET health',()=>api.getHealth()],
+  ['GET tasks',()=>api.getTasks()],
+  ['Статус done',()=>api.getTasks({status:'done'})],
+  ['GET завдання 1',()=>api.getTask(1)],
+  ['GET завдання 999',()=>api.getTask(999)],
+  ['POST: коректні дані',()=>api.validateTask(test)],
+  ['POST: порожня назва',()=>api.validateTask({title:' '})],
+  ['GET stats',()=>api.getStats()],
+  ['Пріоритет high',()=>api.getTasks({priority:'high'})],
+  ['Сторінка',()=>api.getTasks({limit:1,offset:1})],
+]
+for (const [label,call] of cases) {
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=async()=>{
+    try {
+      const data=await call()
+      document.querySelector('#result').textContent=label+' → '+JSON.stringify(data,null,2)
+      console.log(label, data)
+    } catch(error) {
+      document.querySelector('#result').textContent=label+' → HTTP '+error.status+'\n'+JSON.stringify(error.details,null,2)
+      console.log(label,'HTTP status:',error.status,error.details)
+    }
+ }
+ document.querySelector('#buttons').append(b)
+}
+</script>
