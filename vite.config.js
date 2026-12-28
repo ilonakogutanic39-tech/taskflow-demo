@@ -1,5 +1,4 @@
-
-import { defineConfig } from 'vite';
+﻿import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -9,6 +8,7 @@ export default defineConfig({
 
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: 'auto',
 
       manifest: {
         name: 'TaskFlow',
@@ -39,10 +39,30 @@ export default defineConfig({
 
       workbox: {
         navigateFallback: '/index.html',
-        globPatterns: [
-          '**/*.{html,js,css,png,svg,ico,woff2}',
+
+        navigateFallbackDenylist: [
+          /^\/api(?:[/?]|$)/,
         ],
+
+        globPatterns: [
+          '**/*.{html,js,css,png,svg,ico,woff,woff2,ttf}',
+        ],
+
         cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
+
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin &&
+              (
+                url.pathname === '/api' ||
+                url.pathname.startsWith('/api/')
+              ),
+            handler: 'NetworkOnly',
+          },
+        ],
       },
     }),
   ],
