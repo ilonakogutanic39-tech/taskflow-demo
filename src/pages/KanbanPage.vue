@@ -12,6 +12,7 @@ import {
   acceptServer,
 } from '../services/boardDb.js';
 
+import { isStatusConflict } from '../services/statusConflict.js';
 import { syncBoard } from '../services/syncBoard.js';
 import { session } from '../services/secureApi.js';
 
@@ -35,6 +36,10 @@ const syncing = ref(false);
 const error = ref('');
 
 let active = true;
+
+const conflictCount = computed(() =>
+  pending.value.filter(isStatusConflict).length
+);
 
 const issues = computed(() =>
   pending.value.filter(edit => edit.issue)
@@ -189,6 +194,8 @@ onUnmounted(() => {
         <span>
           У черзі: {{ pending.length }}
         </span>
+
+        <span aria-live="polite">Конфліктів: {{ conflictCount }}</span>
 
         <button
           class="sync-button"

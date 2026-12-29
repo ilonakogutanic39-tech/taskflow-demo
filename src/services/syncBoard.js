@@ -34,6 +34,7 @@ export async function syncBoard(owner, token) {
 
           decisions.push({
             edit,
+            issueStatus: error.status,
             issue: error.status === 409
               ? 'Статус змінився в іншій вкладці.'
               : 'Завдання більше недоступне.',

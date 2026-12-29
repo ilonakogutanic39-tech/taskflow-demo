@@ -89,7 +89,7 @@ export async function settle(owner, decisions, cards) {
     cards,
   });
 
-  for (const { edit, issue } of decisions) {
+  for (const { edit, issue, issueStatus } of decisions) {
     const id = [owner, edit.taskId];
     const current = await outbox.get(id);
 
@@ -101,6 +101,7 @@ export async function settle(owner, decisions, cards) {
       await outbox.put({
         ...current,
         issue,
+        issueStatus,
       });
     } else {
       await outbox.delete(id);
